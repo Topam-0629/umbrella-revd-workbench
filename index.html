@@ -226,6 +226,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <button class="chip" id="tCover" aria-pressed="false">덮개 숨김</button>
         <button class="chip" id="tIso" aria-pressed="false" hidden>이 부품만</button>
         <button class="chip" id="tAll" aria-pressed="false" hidden>전선 모두</button>
+        <button class="chip" id="tLbl" aria-pressed="false">이름표 숨김</button>
       </div>
     </div>
     <div class="panel" id="panel">
@@ -1099,11 +1100,12 @@ function fitBench(dir=DIRS.bench){const b=new THREE.Box3();items.forEach(o=>{if(
 function fitAnim(){const b=new THREE.Box3().setFromCenterAndSize(center.clone().add(new THREE.Vector3(-.03,.06,.12)),new THREE.Vector3(.36,.5,.5));fitBox(b,[.75,.35,1.4],.95)}
 document.querySelectorAll('.vbar [data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
 const pressed=id=>$('#'+id).getAttribute('aria-pressed')==='true';
-['tShell','tCover','tIso','tAll'].forEach(id=>$('#'+id).addEventListener('click',()=>{$('#'+id).setAttribute('aria-pressed',String(!pressed(id)));paint()}));
+['tShell','tCover','tIso','tAll','tLbl'].forEach(id=>$('#'+id).addEventListener('click',()=>{$('#'+id).setAttribute('aria-pressed',String(!pressed(id)));paint()}));
 
 // ================= 칠하기 =================
 let selText=false,focusInst=null;
 function paint(){
+  labelLayer.visible=!pressed('tLbl');
   const hideShell=pressed('tShell'),hideCover=pressed('tCover'),acc=new THREE.Color(css('--accent')||'#1f5eff');
   cad.visible=mode!=='bench';bench.visible=mode==='bench';
   const sel=wSel;
