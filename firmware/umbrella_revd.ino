@@ -120,6 +120,9 @@ const unsigned long BOOT_PIR_IGNORE_MS = 60000;
 const unsigned long PIR_HOLD_MS = 500;     // PIR이 0.5초 이상 1이어야 인정
 const unsigned long VOICE_MS = 4000;       // 안내 음성 길이(대략)
 const int  DF_VOLUME = 20;                 // 0~30
+const unsigned long DOWN_WARN_MS = 3000;   // 받침을 내리기 전 화면·음성 경고 시간 (12-09 회의: 물받이를 뺀 채 손가락 끼임 방지)
+const uint16_t VOICE_DOWN = 2;             // /mp3/0002.mp3 「받침이 내려갑니다. 손을 조심하세요」 (파일이 없으면 소리 없이 화면만)
+const unsigned long BOOT_PIR_CLEAR_MS = 10000;  // 켤 때 PIR이 이만큼 계속 0이어야 받침을 내림
 
 // ---------------- 상태 ----------------
 enum BayState { B_EMPTY, B_STORED, B_UP, B_ERR };
@@ -292,7 +295,8 @@ long median5(Bay &b) {
   return v[2];
 }
 Cls classify(const Bay &b, long d) {
-  if (d <= 0 || d < 30) return C_PRESENT;                     // -1(울림 없음), 0, 아주 가까움
+  if (d < 0) return b.st == B_STORED ? C_PRESENT : C_UNKNOWN;  // -1(울림 없음): 우산이 소리를 먹을 수 있어 보관 중엔 '있음', 빈 통에선 보류
+  if (d < 30) return C_PRESENT;                               // 0, 아주 가까움
   if (labs(d - b.base) <= EMPTY_TOL_MM) return C_EMPTY;
   if (d < b.base - PRESENT_DROP_MM) return C_PRESENT;
   return C_UNKNOWN;
@@ -300,6 +304,15 @@ Cls classify(const Bay &b, long d) {
 // 한 구멍을 한 번 재고 판정 갱신
 void sense(Bay &b) {
   b.dist = median5(b);
+  static int negRun[2] = {0, 0};                              // 중앙값 -1 연속 횟수
+  int k = (&b == &bay[0]) ? 0 : 1;
+  if (b.dist < 0) {
+    if (++negRun[k] >= 20 && b.st == B_EMPTY) {               // 빈 통인데 약 4초 연속 무응답 → 센서 선 빠짐으로 보고 이 구멍 쉼
+      b.st = B_ERR; negRun[k] = 0;
+      Serial.printf("[센서] %c 연속 -1 → 이 구멍 쉼 (선 확인)\n", b.name);
+      return;
+    }
+  } else negRun[k] = 0;
   Cls c = classify(b, b.dist);
   if (c != b.lastCls) { b.lastCls = c; b.clsSince = millis(); }
   if (c != C_UNKNOWN && millis() - b.clsSince >= CONFIRM_MS) b.cls = c;
@@ -344,8 +357,16 @@ bool motorMove(Bay &b, int dir, unsigned long maxMs, bool stopWhenTaken) {
   Serial.printf("[모터] %c 정지 (%lu ms%s)\n", b.name, dur, taken ? ", 우산 꺼냄" : "");
   return taken;
 }
-void lowerBay(Bay &b) {
+// 내리기 전 3초 경고: 화면 「받침이 내려갑니다 / 손을 조심하세요」 + 음성 0002
+void warnBeforeDown() {
   drawScreen(S_DOWN, 0);
+  playVoice(VOICE_DOWN);
+  Serial.println("[경고] 3초 뒤 받침이 내려갑니다");
+  unsigned long t0 = millis();
+  while (millis() - t0 < DOWN_WARN_MS) delay(20);
+}
+void lowerBay(Bay &b) {
+  warnBeforeDown();
   motorMove(b, -1, MOVE_MS + 1000, false);
 }
 void liftBay(Bay &b, bool manual) {
@@ -433,6 +454,15 @@ void setup() {
   drawScreen(S_DOWN, 0);
   delay(1500);
   dfSend(0x06, DF_VOLUME);
+  // 앞에 사람이 없는지 확인: PIR이 10초 동안 계속 0이어야 내린다 (PIR이 계속 1이면 여기서 기다린다)
+  Serial.println("[부팅] PIR이 10초 동안 0인지 확인한 뒤 받침을 내립니다");
+  unsigned long clearSince = millis(), lastMsg = millis();
+  while (millis() - clearSince < BOOT_PIR_CLEAR_MS) {
+    if (digitalRead(PIR_OUT)) clearSince = millis();
+    if (millis() - lastMsg >= 10000) { Serial.println("[부팅] PIR 감지 중 — 통 앞에서 비켜 주세요. 계속 기다립니다"); lastMsg = millis(); }
+    delay(50);
+  }
+  warnBeforeDown();
   // 두 받침을 하나씩 끝까지 내림 (위치를 모르므로)
   for (int i = 0; i < 2; i++) motorMove(bay[i], -1, MOVE_MS * 3 / 2, false);
   delay(500);
