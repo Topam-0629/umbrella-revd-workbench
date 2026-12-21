@@ -93,8 +93,11 @@ static const Glyph T_TIP = {123, 17, -15, T_TIP_bits};
 // ---- 글자 그림 끝 ----
 
 // ---------------- 핀 ----------------
+// 모터 드라이버: L = IBT-2 (BTS7960), R = L298N (12-21 변경)
+//  L: RPWM 25, LPWM 26, R_EN+L_EN 27
+//  R: IN1 32, IN2 33, ENA 13 (ENA 점퍼는 뽑는다). 이름은 L과 같게 두고 그대로 쓴다 (IN1=올림, IN2=내림, ENA=허용)
 const int L_RPWM = 25, L_LPWM = 26, L_EN = 27;
-const int R_RPWM = 32, R_LPWM = 33, R_EN = 13;
+const int R_RPWM = 32, R_LPWM = 33, R_EN = 13;   // R: L298N IN1 / IN2 / ENA
 const int USL_TRIG = 14, USL_ECHO = 34;
 const int USR_TRIG = 4,  USR_ECHO = 35;
 const int PIR_OUT = 36;
@@ -104,6 +107,7 @@ const int FAN_L = 19, FAN_R = 2;
 
 // ---------------- 실물에 맞춰 바꾸는 값 ----------------
 const unsigned long MOVE_MS = 8000;        // 끝까지 움직이는 시간 (시험 T9에서 잰 값 + 여유. 8초 넘게 걸리면 늘린다)
+const unsigned long R_EXTRA_MS = 2000;     // R은 L298N이라 약 2V가 빠져 느리다 → 2초 더 (액추에이터 안 리미트가 끝에서 멈춘다)
 const long EMPTY_REF_MM[2] = {0, 0};      // 시험 T3에서 잰 빈 통 거리 {L, R}. 0이면 켤 때마다 잰 값을 쓴다
 const long DEFAULT_BASE_MM = 92;          // 켤 때 잰 값이 이상할 때 쓰는 빈 통 거리 (설계값)
 const bool TAKEN_DETECT_UP = true;        // 올린 상태에서 「빈 통 2초 = 꺼냄」을 쓸지. 우산을 넣고 UL로 올린 뒤 s로 거리를 봐서 빈 통처럼 나오면 false
@@ -322,6 +326,7 @@ bool stableFor(const Bay &b, Cls c, unsigned long ms) { return b.lastCls == c &&
 // =====================================================================
 // 모터
 // =====================================================================
+unsigned long moveMs(const Bay &b) { return MOVE_MS + (b.name == 'R' ? R_EXTRA_MS : 0); }
 void motorStopAll() {
   for (int i = 0; i < 2; i++) { digitalWrite(bay[i].en, LOW); digitalWrite(bay[i].rpwm, LOW); digitalWrite(bay[i].lpwm, LOW); }
 }
@@ -367,7 +372,7 @@ void warnBeforeDown() {
 }
 void lowerBay(Bay &b) {
   warnBeforeDown();
-  motorMove(b, -1, MOVE_MS + 1000, false);
+  motorMove(b, -1, moveMs(b) + 1000, false);
 }
 void liftBay(Bay &b, bool manual) {
   if (b.st == B_UP) return;                             // 이미 올라가 있음
@@ -375,7 +380,7 @@ void liftBay(Bay &b, bool manual) {
   if (dutyUsed() > DUTY_MAX_MS) { Serial.println("[모터] 최근 10분 사용이 많아 쉼"); return; }
   for (int i = 0; i < 2; i++) if (bay[i].st == B_UP && &bay[i] != &b) { lowerBay(bay[i]); bay[i].st = bay[i].manual ? B_EMPTY : B_STORED; }  // 두 구멍을 동시에 올려 두지 않음
   drawScreen(S_LIFT, 0);
-  bool taken = motorMove(b, +1, MOVE_MS + 1000, !manual && TAKEN_DETECT_UP);
+  bool taken = motorMove(b, +1, moveMs(b) + 1000, !manual && TAKEN_DETECT_UP);
   if (taken) {                                // 올리는 중 꺼냄 → 바로 내림
     lowerBay(b);
     b.st = B_EMPTY; b.fanUntil = 0;
@@ -464,7 +469,7 @@ void setup() {
   }
   warnBeforeDown();
   // 두 받침을 하나씩 끝까지 내림 (위치를 모르므로)
-  for (int i = 0; i < 2; i++) motorMove(bay[i], -1, MOVE_MS * 3 / 2, false);
+  for (int i = 0; i < 2; i++) motorMove(bay[i], -1, moveMs(bay[i]) * 3 / 2, false);
   delay(500);
   calibrate(bay[0]); calibrate(bay[1]);
   bootAt = millis();
