@@ -75,21 +75,59 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
 .msg.me{background:var(--panel);align-self:flex-end;max-width:85%}
 .msg.ai{border-color:var(--accent)}
 .ask{display:flex;gap:8px;align-items:stretch}.ask textarea{min-height:64px;flex:1}
+
+body{font-size:15px}
+.hero{background:var(--accent);color:#fff;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 34px}
+.hin{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.hero .back{color:#fff;opacity:.85}
+.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0;color:#fff}
+.hero p{margin:0;font-size:15px;line-height:1.7;max-width:60ch;opacity:.95}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tin{max-width:820px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:10px}
+.tin::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;color:var(--sub);background:none;border:0;padding:10px 14px;min-height:44px;cursor:pointer;border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+.tabs button.cl:not([aria-selected=true]){color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.w{max-width:820px;padding-block:28px 90px}
+section{display:none}section.on{display:flex;gap:16px}
+h2{font-size:clamp(24px,4.5vw,32px);line-height:1.15;letter-spacing:-.01em}
+h3{font-size:17px;margin:14px 0 0}h3.big{font-size:20px;margin-top:22px}
+p,li{font-size:15px}
+.card,.tip,.sync{border:0;background:var(--panel);border-radius:14px}
+.card{padding:16px 18px}.card .h{font-size:14px}.card p{font-size:14px}
+.tip{padding:14px 16px}
+.warn{border-radius:14px}
+.tw{border-radius:12px;overflow:auto}
+details{border-radius:0}details:first-of-type{border-radius:12px 12px 0 0}details:last-of-type{border-radius:0 0 12px 12px}
+summary{font-size:15px;padding:15px 16px;min-height:44px;align-items:center}
+.step{grid-template-columns:36px 1fr;background:var(--panel);border-radius:14px;padding:14px 16px}
+.step .no{width:30px;height:30px;font-size:14px}
+.rec{border-radius:12px;overflow:hidden}
+.rec input{font-size:16px;border-radius:8px}
+.btn{border-radius:999px;padding:13px 20px;min-height:44px}
+.ox button{border-radius:8px;width:48px;height:40px}
+textarea{font-size:16px;border-radius:12px}
+.msg{border-radius:14px}
+.sync.on{background:var(--accent);color:#fff}.sync.on b{color:#fff}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.pager button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:12px 16px;border-radius:999px;min-height:44px;cursor:pointer}
+.pager button[hidden]{display:none}
 @media (max-width:560px){.rec{grid-template-columns:1fr 92px 64px}}
 </style>
-<div class="w">
-<div>
-  <a class="back" href="./">← 작업대로</a>
+<header class="hero"><div class="hin">
+  <a class="back" href="https://topam-0629.github.io/umbrella-revd-workbench/">← 작업대</a>
   <h1>1차 연결 가이드</h1>
-  <p class="lead">처음 해 보는 사람 기준으로 정리했어요. 멀티미터 맞추는 법 → 강압 모듈 5V 맞추기 → 저항 연결 → 연결 시험 순서로 하면 되고, 막히면 맨 아래 <b>증상별로 찾기</b>를 보세요. 잰 값은 <b>기록</b>에 적어 두면 한 번에 복사해서 Claude 채팅에 붙여 넣을 수 있어요.</p>
-</div>
-<nav class="toc">
-  <a href="#meter">① 멀티미터</a><a href="#lm">② 강압 모듈</a><a href="#res">③ 저항</a><a href="#test">④ 연결 시험</a><a href="#trouble">⑤ 증상별로 찾기</a><a href="#rec">⑥ 기록·채팅</a><a href="#ask" id="askNav" hidden>⑦ Claude에게 묻기</a>
-</nav>
+  <p>멀티미터 맞추기부터 연결 시험까지, 처음 해 보는 사람 기준으로 정리했어요. 막히면 <b>증상별</b> 탭, 잰 값은 <b>Claude</b> 탭에 적어서 바로 보내요.</p>
+</div></header>
+<nav class="tabs" role="tablist"><div class="tin">
+  <button data-t="meter">멀티미터</button><button data-t="lm">강압 모듈</button><button data-t="res">저항</button><button data-t="test">연결 시험</button><button data-t="trouble">증상별</button><button data-t="rec" class="cl">Claude</button>
+</div></nav>
+<div class="w">
 
 <!-- ① 멀티미터 -->
 <section id="meter">
-  <h2><span class="n">01</span>멀티미터 맞추기</h2>
+  <h2>멀티미터 맞추기</h2>
   <p>멀티미터는 세 가지만 쓰면 돼요. <b>통전(삐 소리)</b>, <b>저항(Ω)</b>, <b>직류 전압(V⎓)</b>. 전류(A)는 쓰지 않아요.</p>
   <svg viewBox="0 0 640 300" role="img" aria-label="멀티미터 봉 꽂는 위치와 다이얼">
     <rect x="20" y="10" width="250" height="280" rx="16" fill="var(--panel)" stroke="var(--fg)" stroke-width="2"/>
@@ -126,7 +164,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
 
 <!-- ② 강압 모듈 -->
 <section id="lm">
-  <h2><span class="n">02</span>강압 모듈(LM2596) 5V 맞추기</h2>
+  <h2>강압 모듈(LM2596) 5V 맞추기</h2>
   <p>12V를 5V로 낮추는 파란 모듈이 두 개(LM-A, LM-B) 있어요. <b>새 모듈은 처음에 12V 가까이 나오는 경우가 많아서</b>, 아무것도 연결하기 전에 꼭 5.00V로 맞춰야 해요. 안 맞추고 연결하면 ESP32와 센서가 바로 타요.</p>
   <svg viewBox="0 0 640 230" role="img" aria-label="LM2596 모듈 단자와 가변저항">
     <rect x="150" y="30" width="340" height="170" rx="6" fill="#1f5eff" opacity=".12" stroke="var(--accent)" stroke-width="2"/>
@@ -151,14 +189,14 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
   <div class="step"><div class="no">3</div><div><p><b>꽂기 전 통전 확인.</b> 🔊로 LM IN+ 나사 ↔ 와고 1번, LM IN− 나사 ↔ 와고 5번이 각각 삐. 그리고 IN+ ↔ IN−는 <b>조용</b>해야 해요(삐 소리 나면 합선).</p></div></div>
   <div class="step"><div class="no">4</div><div><p><b>어댑터 꽂고 맞추기.</b> V⎓ 20에 놓고 빨간 봉 OUT+, 검정 봉 OUT−. 작은 일자 드라이버로 노란 나사를 돌리며 숫자를 봐요.</p>
     <ul><li>보통 <b>반시계 방향 = 전압 내려감</b>. 처음 값이 10V 넘게 나오면 반시계로 10~20바퀴 돌려요.</li><li>10바퀴 돌려도 숫자가 안 바뀌면 반대 방향으로 돌려요. (끝까지 가면 딸깍거리기만 하고 안 바뀌어요.)</li><li>목표 <b class="k">5.00V (4.95~5.05)</b>. 가까워지면 반 바퀴씩 천천히.</li></ul></div></div>
-  <div class="step"><div class="no">5</div><div><p><b>LM-B도 똑같이</b> 5.00V로 맞춰요. 두 값을 아래 <a href="#rec">기록</a>에 적고 어댑터를 뽑아요.</p></div></div>
+  <div class="step"><div class="no">5</div><div><p><b>LM-B도 똑같이</b> 5.00V로 맞춰요. 두 값을 아래 <a href="#rec">Claude 탭</a>에 적고 어댑터를 뽑아요.</p></div></div>
   <div class="warn">5.5V 넘는 모듈은 절대 ESP32·DFPlayer에 연결하지 않아요. 전압이 전혀 안 내려가면(계속 12V 근처) 모듈 불량이니 예비로 바꿔요.</div>
   <div class="tip"><b>숫자가 0V일 때:</b> IN+/IN−가 바뀌었는지(모듈이 상했을 수 있음), 어댑터가 꽂혔는지, F1 퓨즈가 끊겼는지 봐요. <b>숫자가 흔들릴 때:</b> 봉이 나사에 제대로 닿았는지, 나사가 선을 꽉 물었는지 봐요.</div>
 </section>
 
 <!-- ③ 저항 -->
 <section id="res">
-  <h2><span class="n">03</span>저항 연결 (단자대 1·2번)</h2>
+  <h2>저항 연결 (단자대 1·2번)</h2>
   <p>저항은 <b>방향이 없어요</b>. 어느 쪽 다리를 어디에 꽂아도 돼요. 대신 <b>값이 틀리면</b> 센서가 안 되거나 ESP32 핀이 상해요. 꽂기 전에 멀티미터로 한 번씩 재 보는 게 제일 확실해요.</p>
   <h3>필요한 저항</h3>
   <div class="tw"><table>
@@ -222,7 +260,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
 
 <!-- ④ 연결 시험 -->
 <section id="test">
-  <h2><span class="n">04</span>연결 시험 순서</h2>
+  <h2>연결 시험 순서</h2>
   <p>한 번에 다 꽂고 켜지 말고, <b>조금 연결 → 재기 → 켜기</b>를 반복해요. 문제가 생겨도 방금 연결한 것만 보면 돼요.</p>
   <div class="tw"><table>
     <tr><th>단계</th><th>연결한 것</th><th>잴 것</th><th>정상</th></tr>
@@ -249,7 +287,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
 
 <!-- ⑤ 증상별 -->
 <section id="trouble">
-  <h2><span class="n">05</span>증상별로 찾기</h2>
+  <h2>증상별로 찾기</h2>
   <p class="sub">눌러서 펼쳐요. 위에서부터 차례로 확인하면 돼요.</p>
   <div>
   <details><summary>강압 모듈 전압이 안 바뀐다 / 12V 그대로 나온다</summary><div class="bd"><ol>
@@ -314,8 +352,8 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
 
 <!-- ⑥ 기록 -->
 <section id="rec">
-  <h2><span class="n">06</span>기록하고 채팅에 보내기</h2>
-  <p>잰 값을 적으면 정상인지 바로 표시돼요. 다 적고 <b>복사</b>를 누른 뒤 Claude 채팅에 붙여 넣으면, 어디가 문제인지 같이 찾을 수 있어요. 적은 값은 이 기기에만 저장돼요.</p>
+  <h2>기록하고 Claude에게 보내기</h2>
+  <p>잰 값을 적으면 정상인지 바로 표시돼요. 다 적고 <b>Claude에게 보내기</b>를 누르면 Claude가 보고 어디가 문제인지 찾아 줘요.</p>
   <div class="rec" id="recv"></div>
   <h3>안 되는 것 체크</h3>
   <div class="rec" id="reco" style="grid-template-columns:1fr auto"></div>
@@ -323,17 +361,26 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-heigh
   <textarea id="memo" placeholder="예: 오른쪽 초음파만 −1 나옴. P4–P5 2.2k 나옴."></textarea>
   <div class="btns"><button class="btn" id="copy">채팅용으로 복사</button><button class="btn ghost" id="clr">지우기</button><span id="msg"></span></div>
   <textarea id="out" readonly hidden></textarea>
-  <div class="sync" id="sync"><b>연동 꺼짐</b> — Claude 앱에서 이 페이지를 열면 기록이 Claude 채팅으로 바로 넘어가요. <a href="https://claude.ai/artifact/VuaL4S443kb8r39kVA6t4y">Claude 앱에서 열기</a></div>
-</section>
-
-<section id="ask" hidden>
-  <h2><span class="n">07</span>Claude에게 바로 물어보기</h2>
+  <div id="askbox" hidden>
+  <h3 class="big">바로 물어보기</h3>
   <p class="sub">위에 적은 기록과 이 가이드 내용을 같이 보고 답해요. 증상을 있는 그대로 적어 주세요.</p>
   <div id="chat"></div>
   <div class="ask"><textarea id="q" placeholder="예: 오른쪽 초음파만 −1이 나와요. P4–P5는 2.2k 나와요."></textarea><button class="btn" id="send">묻기</button></div>
+</div>
+  <div class="sync" id="sync"><b>연동 꺼짐</b> — Claude 앱에서 이 페이지를 열면 기록이 Claude 채팅으로 바로 넘어가요. <a href="https://claude.ai/artifact/VuaL4S443kb8r39kVA6t4y">Claude 앱에서 열기</a></div>
 </section>
+
 </div>
 <script>
+
+const TABS=['meter','lm','res','test','trouble','rec'],TN={meter:'멀티미터',lm:'강압 모듈',res:'저항',test:'연결 시험',trouble:'증상별',rec:'Claude'};
+document.querySelectorAll('section[id]').forEach(sec=>{if(!TABS.includes(sec.id))return;const i=TABS.indexOf(sec.id),p=document.createElement('div');p.className='pager';
+ p.innerHTML=`<button data-go="${TABS[i-1]||''}" ${i?'':'hidden'}>← ${TN[TABS[i-1]]||''}</button><button data-go="${TABS[i+1]||''}" ${i<TABS.length-1?'':'hidden'}>${TN[TABS[i+1]]||''} →</button>`;sec.appendChild(p)});
+function show(t,scroll){if(!TABS.includes(t))t='meter';document.querySelectorAll('section[id]').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ const b=document.querySelector(`.tabs button[data-t="${t}"]`),tn=document.querySelector('.tin');if(b){const l=b.offsetLeft-tn.offsetLeft;if(l<tn.scrollLeft||l+b.offsetWidth>tn.scrollLeft+tn.clientWidth)tn.scrollLeft=l-16}if(scroll&&scrollY>document.querySelector('.hero').offsetHeight)window.scrollTo(0,document.querySelector('.hero').offsetHeight);if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,true)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],button[data-go]');if(!a)return;const t=a.dataset.go||a.getAttribute('href').slice(1);if(TABS.includes(t)){e.preventDefault();show(t,true)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
 const V=[
 ['adp','어댑터 와고 1번–5번','V',11.8,12.6],
 ['lma','강압 모듈 LM-A 출력','V',4.95,5.05],
@@ -369,20 +416,28 @@ document.getElementById('copy').onclick=async()=>{const t=text();out.value=t;try
 let arm=false;const C=document.getElementById('clr');C.onclick=()=>{if(!arm){arm=true;C.textContent='한 번 더 누르면 지움';setTimeout(()=>{arm=false;C.textContent='지우기'},3000);return}st={v:{},o:{},memo:''};save();paint();out.hidden=true;msg.textContent='';arm=false;C.textContent='지우기'};
 paint();
 /* ---- Claude 연동 ---- */
-const esc=t=>String(t);let db=null,smp=null,saveT=null;
+let db=null,smp=null,cm=null,saveT=null;const _save=save;
 function persist(){if(!db)return;clearTimeout(saveT);saveT=setTimeout(()=>{db.doc('guide/state').set({v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()}).catch(()=>{})},1200)}
-const _save=save;
 rv.addEventListener('input',persist);ro.addEventListener('click',persist);memo.addEventListener('input',persist);
-const sync=document.getElementById('sync');
-(async()=>{if(!window.claude||!claude.use)return;
-  db=await claude.use('db');
-  if(db){sync.className='sync on';sync.innerHTML='<b>연동 켜짐</b> — 적은 값이 Claude 채팅으로 자동으로 넘어가요. 채팅에서 “가이드 기록 봐 줘”라고만 하면 돼요.';
-    const cb=document.getElementById('copy');cb.textContent='Claude에게 보내기';
-    cb.onclick=async()=>{const t=text();try{await db.doc('guide_logs/'+Date.now()).set({text:t,v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});await db.doc('guide/state').set({v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});msg.textContent='보냈어요. 채팅에서 “가이드 기록 봐 줘”라고 하세요.'}catch(e){msg.textContent='저장 실패 — 아래 글을 복사해 붙여 넣으세요.';out.value=t;out.hidden=false}};
-    try{const sn=await db.doc('guide/state').get();if(sn.exists&&!Object.keys(st.v).length&&!Object.keys(st.o).length){const d=sn.data();st={v:{...(d.v||{})},o:{...(d.o||{})},memo:d.memo||''};_save();paint()}}catch(e){}}
-  smp=await claude.use('sample');
-  if(smp){document.getElementById('ask').hidden=false;document.getElementById('askNav').hidden=false}
+const sync=document.getElementById('sync'),cb=document.getElementById('copy');
+function setSync(on,html){sync.className='sync'+(on?' on':'');sync.innerHTML=html}
+async function getClaude(){for(let i=0;i<50;i++){if(window.claude&&typeof claude.use==='function')return claude;await new Promise(r=>setTimeout(r,100))}return null}
+(async()=>{const c=await getClaude();if(!c)return;
+  setSync(false,'<b>연결하는 중…</b>');
+  [db,cm,smp]=await Promise.all([c.use('db').catch(()=>null),c.use('comments').catch(()=>null),c.use('sample').catch(()=>null)]);
+  let can='off';if(cm){try{can=await cm.canSendToClaude()}catch(e){}}
+  if(cm&&can==='available'){setSync(true,'<b>연동 켜짐</b> — 「Claude에게 보내기」를 누르면 지금 대화 중인 Claude 채팅으로 바로 넘어가고, 답은 이 페이지 댓글에 달려요.');cb.textContent='Claude에게 보내기'}
+  else if(db){setSync(true,'<b>연동 켜짐</b> — 보내면 기록이 저장돼요. 채팅에 “가이드 기록 봐 줘”라고 하면 바로 읽어요.');cb.textContent='Claude에게 보내기'}
+  else setSync(false,'<b>연동 안 됨</b> — 로그인한 Claude 앱에서 열어 주세요. 지금은 복사해서 붙여 넣는 방식만 돼요.');
+  if(db){try{const sn=await db.doc('guide/state').get();if(sn.exists&&!Object.keys(st.v).length&&!Object.keys(st.o).length){const d=sn.data();st={v:{...(d.v||{})},o:{...(d.o||{})},memo:d.memo||''};_save();paint()}}catch(e){}}
+  if(smp)document.getElementById('askbox').hidden=false;
+  if(db||cm)cb.onclick=sendRec;
 })();
+async function sendRec(){const t=text();msg.textContent='보내는 중…';let ok=false;
+  if(db){try{await db.doc('guide_logs/'+Date.now()).set({text:t,v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});await db.doc('guide/state').set({v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});ok=true}catch(e){}}
+  if(cm){try{if(await cm.canSendToClaude()==='available'){const an=await cm.anchorFor(document.getElementById('recv'));await cm.sendToClaude({anchor:an,text:t});msg.textContent='보냈어요. Claude 답은 이 페이지 댓글(오른쪽 위 말풍선)에 달려요.';return}}catch(e){if(e&&e.code==='consent_required'){msg.textContent='허용 창에서 허용을 누르고 다시 보내 주세요.';return}}}
+  if(ok){msg.textContent='저장했어요. 채팅에 “가이드 기록 봐 줘”라고 하세요.';return}
+  out.value=t;out.hidden=false;out.focus();out.select();msg.textContent='보내기 실패 — 아래 글을 복사해 붙여 넣어 주세요.'}
 const chat=document.getElementById('chat'),q=document.getElementById('q'),sendB=document.getElementById('send');let hist=[];
 function bubble(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;chat.appendChild(d);return d}
 function guideText(){return [...document.querySelectorAll('#meter,#lm,#res,#test,#trouble')].map(e=>e.innerText).join('\n\n').slice(0,24000)}
