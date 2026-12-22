@@ -110,6 +110,8 @@ summary{font-size:15px;padding:15px 16px;min-height:44px;align-items:center}
 textarea{font-size:16px;border-radius:12px}
 .msg{border-radius:14px}
 .sync.on{background:var(--accent);color:#fff}.sync.on b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:9px 13px;border-radius:999px;min-height:40px;cursor:pointer}.chips button:hover{border-color:var(--accent);color:var(--accent)}
+#chat:empty{display:none}
 .pager{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
 .pager button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:12px 16px;border-radius:999px;min-height:44px;cursor:pointer}
 .pager button[hidden]{display:none}
@@ -118,10 +120,10 @@ textarea{font-size:16px;border-radius:12px}
 <header class="hero"><div class="hin">
   <a class="back" href="https://topam-0629.github.io/umbrella-revd-workbench/">← 작업대</a>
   <h1>1차 연결 가이드</h1>
-  <p>멀티미터 맞추기부터 연결 시험까지, 처음 해 보는 사람 기준으로 정리했어요. 막히면 <b>증상별</b> 탭, 잰 값은 <b>Claude</b> 탭에 적어서 바로 보내요.</p>
+  <p>멀티미터 맞추기부터 연결 시험까지, 처음 해 보는 사람 기준으로 정리했어요. 막히면 <b>증상별</b> 탭, 모르는 건 <b>Claude에게 묻기</b> 탭에서 바로 물어봐요.</p>
 </div></header>
 <nav class="tabs" role="tablist"><div class="tin">
-  <button data-t="meter">멀티미터</button><button data-t="lm">강압 모듈</button><button data-t="res">저항</button><button data-t="test">연결 시험</button><button data-t="trouble">증상별</button><button data-t="rec" class="cl">Claude</button>
+  <button data-t="meter">멀티미터</button><button data-t="lm">강압 모듈</button><button data-t="res">저항</button><button data-t="test">연결 시험</button><button data-t="trouble">증상별</button><button data-t="rec">측정 기록</button><button data-t="ask" class="cl">Claude에게 묻기</button>
 </div></nav>
 <div class="w">
 
@@ -352,28 +354,27 @@ textarea{font-size:16px;border-radius:12px}
 
 <!-- ⑥ 기록 -->
 <section id="rec">
-  <h2>기록하고 Claude에게 보내기</h2>
-  <p>잰 값을 적으면 정상인지 바로 표시돼요. 다 적고 <b>Claude에게 보내기</b>를 누르면 Claude가 보고 어디가 문제인지 찾아 줘요.</p>
+  <h2>측정 기록</h2>
+  <p>잰 값을 적으면 정상인지 바로 표시돼요. 적어 둔 값은 <b>Claude에게 묻기</b>에서 질문할 때 자동으로 같이 보내져요. 이 기기에만 저장돼요.</p>
   <div class="rec" id="recv"></div>
-  <h3>안 되는 것 체크</h3>
+  <h3>되는 것 / 안 되는 것</h3>
   <div class="rec" id="reco" style="grid-template-columns:1fr auto"></div>
-  <h3>메모</h3>
-  <textarea id="memo" placeholder="예: 오른쪽 초음파만 −1 나옴. P4–P5 2.2k 나옴."></textarea>
-  <div class="btns"><button class="btn" id="copy">채팅용으로 복사</button><button class="btn ghost" id="clr">지우기</button><span id="msg"></span></div>
-  <textarea id="out" readonly hidden></textarea>
-  <div id="askbox" hidden>
-  <h3 class="big">바로 물어보기</h3>
-  <p class="sub">위에 적은 기록과 이 가이드 내용을 같이 보고 답해요. 증상을 있는 그대로 적어 주세요.</p>
+  <div class="btns"><button class="btn ghost" id="clr">기록 지우기</button></div>
+</section>
+
+<section id="ask">
+  <h2>Claude에게 묻기</h2>
+  <p>막힌 걸 그대로 적어 주세요. 가이드 내용과 <a href="#rec">측정 기록</a>을 같이 보고, 어디에 멀티미터를 대 볼지 알려 줘요.</p>
+  <div class="chips" id="chips"></div>
   <div id="chat"></div>
-  <div class="ask"><textarea id="q" placeholder="예: 오른쪽 초음파만 −1이 나와요. P4–P5는 2.2k 나와요."></textarea><button class="btn" id="send">묻기</button></div>
-</div>
-  <div class="sync" id="sync"><b>연동 꺼짐</b> — Claude 앱에서 이 페이지를 열면 기록이 Claude 채팅으로 바로 넘어가요. <a href="https://claude.ai/artifact/VuaL4S443kb8r39kVA6t4y">Claude 앱에서 열기</a></div>
+  <div class="ask"><textarea id="q" placeholder="예: 오른쪽 초음파만 −1이 나와요."></textarea><button class="btn" id="send">묻기</button></div>
+  <p class="sub">한 사람당 1시간에 30번까지 물어볼 수 있어요. 답이 틀릴 수도 있으니, 전원 관련은 꼭 멀티미터로 다시 확인해요.</p>
 </section>
 
 </div>
 <script>
 
-const TABS=['meter','lm','res','test','trouble','rec'],TN={meter:'멀티미터',lm:'강압 모듈',res:'저항',test:'연결 시험',trouble:'증상별',rec:'Claude'};
+const TABS=['meter','lm','res','test','trouble','rec','ask'],TN={meter:'멀티미터',lm:'강압 모듈',res:'저항',test:'연결 시험',trouble:'증상별',rec:'측정 기록',ask:'Claude에게 묻기'};
 document.querySelectorAll('section[id]').forEach(sec=>{if(!TABS.includes(sec.id))return;const i=TABS.indexOf(sec.id),p=document.createElement('div');p.className='pager';
  p.innerHTML=`<button data-go="${TABS[i-1]||''}" ${i?'':'hidden'}>← ${TN[TABS[i-1]]||''}</button><button data-go="${TABS[i+1]||''}" ${i<TABS.length-1?'':'hidden'}>${TN[TABS[i+1]]||''} →</button>`;sec.appendChild(p)});
 function show(t,scroll){if(!TABS.includes(t))t='meter';document.querySelectorAll('section[id]').forEach(e=>e.classList.toggle('on',e.id===t));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
@@ -398,56 +399,39 @@ const V=[
 const O=[['o1','ESP32 메뉴 뜸'],['o2','초음파 L'],['o3','초음파 R'],['o4','PIR'],['o5','화면'],['o6','소리'],['o7','팬 L'],['o8','팬 R'],['o9','모터 L'],['o10','모터 R']];
 const KEY='revd-guide-v1';let st={v:{},o:{},memo:''};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const rv=document.getElementById('recv'),ro=document.getElementById('reco'),memo=document.getElementById('memo');
+const rv=document.getElementById('recv'),ro=document.getElementById('reco');
 rv.innerHTML='<div class="hd">항목</div><div class="hd">잰 값</div><div class="hd">판정</div>'+V.map(v=>`<div>${v[1]}</div><div><input data-k="${v[0]}" inputmode="${v[0]==='us'?'text':'decimal'}" placeholder="${v[3]!=null?v[3]+'~'+v[4]:'L / R'}"></div><div class="st" id="st_${v[0]}"></div>`).join('');
 ro.innerHTML=O.map(o=>`<div>${o[1]}</div><div class="ox" data-k="${o[0]}"><button class="o">O</button><button class="x">X</button></div>`).join('');
 function judge(v){const x=st.v[v[0]];if(!x)return'';if(v[3]==null)return'';const n=parseFloat(String(x).replace(',','.'));if(isNaN(n))return'';return n>=v[3]&&n<=v[4]?'ok':'bad'}
 function paint(){V.forEach(v=>{const i=rv.querySelector(`[data-k="${v[0]}"]`);if(document.activeElement!==i)i.value=st.v[v[0]]||'';const j=judge(v),e=document.getElementById('st_'+v[0]);e.className='st '+j;e.textContent=j==='ok'?'정상':j==='bad'?'확인 필요':''});
-O.forEach(o=>{const b=ro.querySelector(`[data-k="${o[0]}"]`);b.querySelector('.o').classList.toggle('on',st.o[o[0]]==='o');b.querySelector('.x').classList.toggle('on',st.o[o[0]]==='x')});memo.value=st.memo||''}
+O.forEach(o=>{const b=ro.querySelector(`[data-k="${o[0]}"]`);b.querySelector('.o').classList.toggle('on',st.o[o[0]]==='o');b.querySelector('.x').classList.toggle('on',st.o[o[0]]==='x')})}
 rv.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;st.v[k]=e.target.value.trim();save();paint()});
 ro.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentNode.dataset.k,v=b.classList.contains('o')?'o':'x';st.o[k]=st.o[k]===v?'':v;save();paint()});
-memo.addEventListener('input',()=>{st.memo=memo.value;save()});
 function text(){const L=['[1차 연결 기록]'];V.forEach(v=>{const x=st.v[v[0]];if(!x)return;const j=judge(v);L.push(`- ${v[1]}: ${x} ${v[2]}${j==='bad'?'  ← 범위 밖('+v[3]+'~'+v[4]+')':''}`)});
 const ok=O.filter(o=>st.o[o[0]]==='o').map(o=>o[1]),bad=O.filter(o=>st.o[o[0]]==='x').map(o=>o[1]);
 if(ok.length)L.push('- 됨: '+ok.join(', '));if(bad.length)L.push('- 안 됨: '+bad.join(', '));if(st.memo)L.push('- 메모: '+st.memo);
 if(L.length===1)L.push('- (아직 적은 값 없음)');L.push('어디가 문제인지 같이 봐 줘.');return L.join('\n')}
-const msg=document.getElementById('msg'),out=document.getElementById('out');
-document.getElementById('copy').onclick=async()=>{const t=text();out.value=t;try{await navigator.clipboard.writeText(t);out.hidden=true;msg.textContent='복사했어요. 채팅창에 붙여 넣으세요.'}catch(e){out.hidden=false;out.focus();out.select();msg.textContent='아래 글을 길게 눌러 복사하세요.'}};
-let arm=false;const C=document.getElementById('clr');C.onclick=()=>{if(!arm){arm=true;C.textContent='한 번 더 누르면 지움';setTimeout(()=>{arm=false;C.textContent='지우기'},3000);return}st={v:{},o:{},memo:''};save();paint();out.hidden=true;msg.textContent='';arm=false;C.textContent='지우기'};
+let arm=false;const C=document.getElementById('clr');C.onclick=()=>{if(!arm){arm=true;C.textContent='한 번 더 누르면 지움';setTimeout(()=>{arm=false;C.textContent='기록 지우기'},3000);return}st={v:{},o:{},memo:''};save();paint();arm=false;C.textContent='기록 지우기'};
 paint();
-/* ---- Claude 연동 ---- */
-let db=null,smp=null,cm=null,saveT=null;const _save=save;
-function persist(){if(!db)return;clearTimeout(saveT);saveT=setTimeout(()=>{db.doc('guide/state').set({v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()}).catch(()=>{})},1200)}
-rv.addEventListener('input',persist);ro.addEventListener('click',persist);memo.addEventListener('input',persist);
-const sync=document.getElementById('sync'),cb=document.getElementById('copy');
-function setSync(on,html){sync.className='sync'+(on?' on':'');sync.innerHTML=html}
-async function getClaude(){for(let i=0;i<50;i++){if(window.claude&&typeof claude.use==='function')return claude;await new Promise(r=>setTimeout(r,100))}return null}
-(async()=>{const c=await getClaude();if(!c)return;
-  setSync(false,'<b>연결하는 중…</b>');
-  [db,cm,smp]=await Promise.all([c.use('db').catch(()=>null),c.use('comments').catch(()=>null),c.use('sample').catch(()=>null)]);
-  let can='off';if(cm){try{can=await cm.canSendToClaude()}catch(e){}}
-  if(cm&&can==='available'){setSync(true,'<b>연동 켜짐</b> — 「Claude에게 보내기」를 누르면 지금 대화 중인 Claude 채팅으로 바로 넘어가고, 답은 이 페이지 댓글에 달려요.');cb.textContent='Claude에게 보내기'}
-  else if(db){setSync(true,'<b>연동 켜짐</b> — 보내면 기록이 저장돼요. 채팅에 “가이드 기록 봐 줘”라고 하면 바로 읽어요.');cb.textContent='Claude에게 보내기'}
-  else setSync(false,'<b>연동 안 됨</b> — 로그인한 Claude 앱에서 열어 주세요. 지금은 복사해서 붙여 넣는 방식만 돼요.');
-  if(db){try{const sn=await db.doc('guide/state').get();if(sn.exists&&!Object.keys(st.v).length&&!Object.keys(st.o).length){const d=sn.data();st={v:{...(d.v||{})},o:{...(d.o||{})},memo:d.memo||''};_save();paint()}}catch(e){}}
-  if(smp)document.getElementById('askbox').hidden=false;
-  if(db||cm)cb.onclick=sendRec;
-})();
-async function sendRec(){const t=text();msg.textContent='보내는 중…';let ok=false;
-  if(db){try{await db.doc('guide_logs/'+Date.now()).set({text:t,v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});await db.doc('guide/state').set({v:st.v,o:st.o,memo:st.memo||'',at:new Date().toISOString()});ok=true}catch(e){}}
-  if(cm){try{if(await cm.canSendToClaude()==='available'){const an=await cm.anchorFor(document.getElementById('recv'));await cm.sendToClaude({anchor:an,text:t});msg.textContent='보냈어요. Claude 답은 이 페이지 댓글(오른쪽 위 말풍선)에 달려요.';return}}catch(e){if(e&&e.code==='consent_required'){msg.textContent='허용 창에서 허용을 누르고 다시 보내 주세요.';return}}}
-  if(ok){msg.textContent='저장했어요. 채팅에 “가이드 기록 봐 줘”라고 하세요.';return}
-  out.value=t;out.hidden=false;out.focus();out.select();msg.textContent='보내기 실패 — 아래 글을 복사해 붙여 넣어 주세요.'}
-const chat=document.getElementById('chat'),q=document.getElementById('q'),sendB=document.getElementById('send');let hist=[];
+/* ---- Claude에게 묻기 ---- */
+const API='https://umbrella-guide-chat.studioyonggari.workers.dev/chat';
+const chat=document.getElementById('chat'),q=document.getElementById('q'),sendB=document.getElementById('send');
+const HK='revd-guide-chat-v1';let hist=[];try{hist=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}
+const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(hist.slice(-20)))}catch(e){}};
 function bubble(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;chat.appendChild(d);return d}
-function guideText(){return [...document.querySelectorAll('#meter,#lm,#res,#test,#trouble')].map(e=>e.innerText).join('\n\n').slice(0,24000)}
-sendB.onclick=async()=>{const t=q.value.trim();if(!t||!smp)return;q.value='';bubble('me',t);const a=bubble('ai','생각하는 중…');sendB.disabled=true;
-  hist.push({role:'user',content:t});
-  const sys='너는 스마트 우산통 REV D의 1차 배선 연결을 돕는 사람이다. 상대는 전자 초보 고등학생이다. 한국어로, 짧고 친근하게(해요체) 답한다. 가장 의심되는 원인부터 1~3개, 각각 멀티미터를 어디에 어떤 모드로 대고 어떤 값이 나와야 하는지까지 구체적으로 적는다. 아래 가이드에 있는 핀·와고·단자대 번호만 쓰고 지어내지 않는다. 위험(합선, 5.5V 초과, 뜨거움)이면 맨 먼저 전원을 빼라고 한다. 마크다운 기호(#, **)는 쓰지 않는다.\n\n[가이드]\n'+guideText()+'\n\n[지금 기록]\n'+text();
-  const msgs=[{role:'user',content:sys+'\n\n[질문]\n'+hist[0].content}].concat(hist.slice(1));
-  try{const r=await smp(msgs,{cache:false,onText:({text})=>{a.textContent=text}});a.textContent=r.text;hist.push({role:'assistant',content:r.text});
-    if(db)db.doc('guide_qa/'+Date.now()).set({q:t,a:r.text,at:new Date().toISOString()}).catch(()=>{})}
-  catch(e){a.textContent=e&&e.code==='rate_limited'?'잠시 뒤에 다시 물어봐 주세요.':'답을 못 받았어요. 위 기록을 보내고 채팅에서 물어봐 주세요.';hist.pop()}
-  sendB.disabled=false};
+hist.forEach(m=>bubble(m.role==='user'?'me':'ai',m.content));
+const CH=['강압 모듈 전압이 안 내려가요','초음파가 −1만 나와요','화면이 하얗기만 해요','저항 색띠를 못 읽겠어요','멀티미터 다이얼 어디에 둬요?'];
+const chips=document.getElementById('chips');chips.innerHTML=CH.map(c=>`<button>${c}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('button');if(b){q.value=b.textContent;ask()}};
+function recText(){const t=text();return t.includes('아직 적은 값 없음')?'':t.replace('\n어디가 문제인지 같이 봐 줘.','')}
+async function ask(){const t=q.value.trim();if(!t||sendB.disabled)return;q.value='';bubble('me',t);const a=bubble('ai','생각하는 중…');sendB.disabled=true;
+  hist.push({role:'user',content:t});let got='';
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist,record:recText()})});
+    if(!r.ok){a.textContent=(await r.text())||'답을 못 받았어요.';hist.pop()}
+    else{const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;got+=dec.decode(value,{stream:true});a.textContent=got;a.scrollIntoView({block:'nearest'})}
+      if(got.trim())hist.push({role:'assistant',content:got});else{a.textContent='답을 못 받았어요. 다시 물어봐 주세요.';hist.pop()}}
+  }catch(e){a.textContent='인터넷 연결을 확인하고 다시 물어봐 주세요.';hist.pop()}
+  saveH();sendB.disabled=false;q.focus()}
+sendB.onclick=ask;q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}});
 </script>
 </body></html>
