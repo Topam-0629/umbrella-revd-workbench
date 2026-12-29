@@ -5,10 +5,13 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px 8px}h1{font-si
 button{font:inherit;color:#fff;background:none;border:1px solid #3a4356;border-radius:10px;cursor:pointer}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 8px}#tabs button{padding:8px 2px;font-size:13px;line-height:1.35}#tabs b{display:block;font-size:12px;color:#9aa5b8;font-weight:500}#tabs .on{background:#1453ff;border-color:#1453ff}#tabs .on b{color:#fff}
 #v{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none}#v canvas{display:block;position:absolute;inset:0}
-.d{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border:0;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px}
-.d i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1453ff;border:2px solid #fff;box-shadow:0 0 14px 5px #3f73ff;animation:p 1.3s infinite alternate}@keyframes p{to{box-shadow:0 0 26px 13px #3f73ff}}
-.d.ok i{background:#0a0d14;box-shadow:none;animation:none;border-color:#7d889c;color:#b9c1cf}.d.op{pointer-events:none}.d.op i{width:14px;height:14px;background:#7d889c;border:0;box-shadow:none;animation:none}
-@media(prefers-reduced-motion:reduce){.d i{animation:none}}
+.d{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border:0;border-radius:50%;padding:0}
+.d:before{content:"";position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;border:2px solid #1453ff;box-shadow:0 0 10px 3px #3f73ff;animation:p 1.3s infinite alternate}@keyframes p{to{box-shadow:0 0 18px 8px #3f73ff}}
+.d:after{content:"";position:absolute;left:30px;top:9px;width:12px;height:2px;background:#7fa0ff;transform:rotate(-40deg)}
+.d i{position:absolute;left:38px;top:-14px;font-style:normal;font-weight:700;font-size:15px;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:#1453ff;border:1px solid #fff}
+.d.ok:before{border-color:#7d889c;box-shadow:none;animation:none}.d.ok:after{background:#7d889c}.d.ok i{background:#0a0d14;border-color:#7d889c;color:#b9c1cf}
+.d.op{pointer-events:none}.d.op:before{border-color:#7d889c;box-shadow:none;animation:none}.d.op:after,.d.op i{display:none}
+@media(prefers-reduced-motion:reduce){.d:before{animation:none}}
 #b{padding:12px 16px 14px;border-top:1px solid #252d3d}#st{font-size:18px;font-weight:700;margin:0 0 4px}#ds{margin:0 0 10px;font-size:14px;line-height:1.5;color:#c8cfdb}#ds b{color:#7fa0ff}
 .r{display:flex;gap:8px}.r button{padding:13px 6px;flex:1;font-weight:700}#nx{background:#1453ff;border-color:#1453ff;flex:2}.r button:disabled{opacity:.35}
 label{display:flex;gap:8px;align-items:center;font-size:13px;color:#b9c1cf;margin-top:10px}
@@ -56,13 +59,14 @@ function show(n){cur=n;const[a,b]=F[n],p=D[a],s=p.steps[b];D.forEach((x,i)=>{x.g
  s.h.forEach((h,i)=>{const k=key(p,b,i),e=mk(h,done[k]?'ok':'',done[k]?'✓':i+1);e.setAttribute('aria-label',h.t+' '+(i+1)+'번');e.onclick=()=>{done[k]=done[k]?0:1;save();e.className='d '+(done[k]?'ok':'');e.firstChild.textContent=done[k]?'✓':i+1;count()}});
  $('st').textContent=(b+1)+'. '+s.t;
  const G={};s.h.forEach((h,i)=>(G[h.t+(h.deep?'|1':'')]??=[]).push(i+1));
- $('ds').innerHTML=Object.entries(G).map(([t,l])=>{const[x,d]=t.split('|');return l.join(', ')+'번은 '+x+' 자리예요.'+(d?' <b>0.5mm 더 깊게 넣고, 튀어나온 건 칼로 깎아요.</b>':'')}).join('<br>')+'<br>박은 점은 눌러서 지워요.';
+ $('ds').innerHTML=Object.entries(G).map(([t,l])=>{const[x,d]=t.split('|');return l.join(', ')+'번은 '+x+' 자리예요.'+(d?' <b>0.5mm 더 깊게 넣고, 튀어나온 건 칼로 깎아요.</b>':'')}).join('<br>')+'<br>박은 구멍은 눌러서 지워요.';
  $('pv').disabled=!n;$('nx').disabled=n==F.length-1;$('nx').textContent=b==p.steps.length-1&&n<F.length-1?'다음 몸통으로':'다음 방향'}
 D.forEach((p,a)=>{const e=document.createElement('button');e.innerHTML=p.n.replace('몸통 ','<br>')+'<b></b>';e.onclick=()=>show(F.findIndex(f=>f[0]==a));$('tabs').append(e)});
 $('pv').onclick=()=>show(cur-1);$('nx').onclick=()=>show(cur+1);$('op').onchange=()=>show(cur);
 function size(){const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(()=>{size();show(cur)}).observe(V);size();count();show(0);
 const v=new THREE.Vector3();
-(function loop(){oc.update();R.render(sc,cam);const w=V.clientWidth,h=V.clientHeight;dots.forEach(d=>{v.copy(d.w);d.g.localToWorld(v);v.project(cam);d.e.style.transform=`translate(${(v.x+1)*w/2}px,${(1-v.y)*h/2}px)`});requestAnimationFrame(loop)})();
-window.T={F,show,D};
+function draw(){oc.update();R.render(sc,cam);const w=V.clientWidth,h=V.clientHeight;dots.forEach(d=>{v.copy(d.w);d.g.localToWorld(v);v.project(cam);d.e.style.transform=`translate(${(v.x+1)*w/2}px,${(1-v.y)*h/2}px)`});}
+(function loop(){draw();requestAnimationFrame(loop)})();
+window.T={F,show,D,draw};
 </script></body></html>
